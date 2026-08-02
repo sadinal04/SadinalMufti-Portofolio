@@ -323,6 +323,53 @@ export const portfolioDataID = {
     }
   ],
   projects: [
+          {
+            id: "tenda-lambaroe",
+            title: "Tenda Lambaroe – Website Company Profile & Katalog Produk",
+            category: "Web Development",
+            year: "2026",
+            domain: "Company Profile, E-Commerce Catalog",
+            shortDesc: "Website company profile modern untuk menampilkan katalog produk tenda, terpal, dan jaring pengaman lengkap dengan informasi layanan, konsultasi, dan kontak pelanggan.",
+            tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "HTML", "CSS", "JavaScript", "Vercel"],
+            fullDesc: "Mengembangkan website company profile untuk Tenda Lambaroe sebagai media digital dalam memperkenalkan produk dan layanan kepada pelanggan. Website dirancang dengan tampilan modern, responsif, dan berorientasi pada pengalaman pengguna sehingga memudahkan calon pelanggan menemukan informasi mengenai berbagai jenis tenda, terpal, dan jaring pengaman. Aplikasi menyediakan katalog produk yang terstruktur, informasi layanan, serta fitur call-to-action untuk konsultasi dan pemesanan. Website dioptimalkan agar memiliki performa tinggi, mudah diakses di berbagai perangkat, serta mendukung visibilitas bisnis secara online.",
+            keyInsights: [
+              { title: "1. Landing Page Modern", desc: "Menghadirkan landing page modern dan responsif untuk menarik perhatian pengunjung." },
+              { title: "2. Katalog Produk Terstruktur", desc: "Menampilkan katalog produk tenda, terpal, dan jaring pengaman secara rapi dan mudah dinavigasi." },
+              { title: "3. Halaman Detail Produk", desc: "Menyediakan halaman spesifik untuk setiap produk beserta informasi spesifikasi lengkap." },
+              { title: "4. Integrasi Kontak & Konsultasi", desc: "Menyertakan fitur call-to-action yang terhubung langsung ke layanan konsultasi pelanggan." }
+            ],
+            outcome: [
+              "Menghasilkan website company profile yang profesional untuk meningkatkan visibilitas online Tenda Lambaroe.",
+              "Memudahkan pelanggan dalam mencari informasi produk dan melakukan konsultasi pemesanan.",
+              "Memastikan website dapat diakses dengan cepat dan nyaman di semua jenis perangkat (mobile, tablet, desktop)."
+            ],
+            linkWeb: "https://tendalambaroe.com/",
+            linkGithub: "https://github.com/sadinal04/TendaLambaroe",
+            image: "/projects/tenda-lambaroe.png"
+          },
+          {
+            id: "ar-konsep-elektronika",
+            title: "Perancangan Media Pembelajaran Augmented Reality (AR) pada Materi Konsep Elektronika",
+            category: "Web Development",
+            year: "2026",
+            domain: "Education Technology (EdTech), Augmented Reality",
+            shortDesc: "Media pembelajaran berbasis web yang memanfaatkan Augmented Reality (AR) dan model 3D interaktif untuk membantu pengguna mempelajari komponen elektronika dasar secara lebih visual dan menarik.",
+            tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js", "React Three Fiber", "AR.js", "Sketchfab", "HTML", "CSS", "JavaScript", "Vercel"],
+            fullDesc: "Perancangan dan pengembangan media pembelajaran berbasis web yang mengintegrasikan teknologi Augmented Reality (AR) dengan model 3D interaktif untuk mempelajari konsep elektronika dasar. Pengguna dapat mengeksplorasi enam komponen elektronika, yaitu resistor, kapasitor, induktor, dioda, transistor, dan integrated circuit (IC), melalui visualisasi tiga dimensi yang dilengkapi hotspot informatif pada setiap bagian komponen. Setiap model menyediakan penjelasan mengenai fungsi, karakteristik, serta cara kerja komponen sehingga proses pembelajaran menjadi lebih interaktif dibandingkan metode konvensional. Aplikasi dirancang dengan antarmuka yang responsif sehingga dapat diakses langsung melalui browser tanpa memerlukan instalasi aplikasi tambahan.",
+            keyInsights: [
+              { title: "1. Visualisasi 3D Komponen Elektronika", desc: "Menghadirkan model 3D interaktif untuk 6 komponen elektronika dasar yang memberikan pengalaman belajar visual dan detail." },
+              { title: "2. Integrasi Augmented Reality (AR)", desc: "Menerapkan teknologi AR berbasis web untuk memberikan pengalaman belajar yang lebih imersif dan interaktif tanpa perlu instalasi aplikasi tambahan." },
+              { title: "3. Hotspot Informatif", desc: "Menyediakan total 18 hotspot edukatif pada setiap bagian komponen untuk penjelasan fungsi, karakteristik, dan cara kerja." },
+              { title: "4. Desain Antarmuka Responsif", desc: "Membangun antarmuka pengguna yang responsif menggunakan Next.js dan Tailwind CSS yang dapat diakses dengan optimal melalui berbagai perangkat." }
+            ],
+            outcome: [
+              "Berhasil mengembangkan media pembelajaran inovatif berbasis AR dan 3D untuk meningkatkan pemahaman pada konsep elektronika dasar.",
+              "Meningkatkan interaktivitas belajar dengan fitur hotspot informasi pada masing-masing komponen elektronika.",
+              "Memastikan aksesibilitas yang mudah bagi pengguna dengan pendekatan berbasis web tanpa keharusan mengunduh aplikasi terpisah."
+            ],
+            linkWeb: "https://konsep-elektronika.vercel.app/",
+            image: "/projects/ar-konsep-elektronika.png"
+          },
       {
                   id: "multitask-plant-disease",
                   title: "Multi-Task CNN with Self-Attention for Plant & Leaf Disease Classification",
@@ -925,6 +972,53 @@ export const portfolioDataEN = {
     }
   ],
   projects: [
+          {
+            id: "tenda-lambaroe",
+            title: "Tenda Lambaroe – Company Profile & Product Catalog Website",
+            category: "Web Development",
+            year: "2026",
+            domain: "Company Profile, E-Commerce Catalog",
+            shortDesc: "A modern company profile website to display a catalog of tents, tarpaulins, and safety nets, complete with service information, consultations, and customer contacts.",
+            tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "HTML", "CSS", "JavaScript", "Vercel"],
+            fullDesc: "Developed a company profile website for Tenda Lambaroe as a digital medium to introduce products and services to customers. The website is designed with a modern, responsive, and user-experience-oriented interface, making it easier for potential customers to find information about various types of tents, tarpaulins, and safety nets. The application provides a structured product catalog, service information, and call-to-action features for consultation and ordering. The website is optimized for high performance, easy access across various devices, and to support online business visibility.",
+            keyInsights: [
+              { title: "1. Modern Landing Page", desc: "Presents a modern and responsive landing page to attract visitor attention." },
+              { title: "2. Structured Product Catalog", desc: "Displays a product catalog for tents, tarpaulins, and safety nets that is neat and easy to navigate." },
+              { title: "3. Product Detail Pages", desc: "Provides specific pages for each product along with complete specification information." },
+              { title: "4. Contact & Consultation Integration", desc: "Includes call-to-action features connected directly to customer consultation services." }
+            ],
+            outcome: [
+              "Produced a professional company profile website to enhance Tenda Lambaroe's online visibility.",
+              "Made it easier for customers to find product information and consult for orders.",
+              "Ensured the website is accessible quickly and comfortably on all device types (mobile, tablet, desktop)."
+            ],
+            linkWeb: "https://tendalambaroe.com/",
+            linkGithub: "https://github.com/sadinal04/TendaLambaroe",
+            image: "/projects/tenda-lambaroe.png"
+          },
+          {
+            id: "ar-konsep-elektronika",
+            title: "Design of Augmented Reality (AR) Learning Media for Basic Electronics Concepts",
+            category: "Web Development",
+            year: "2026",
+            domain: "Education Technology (EdTech), Augmented Reality",
+            shortDesc: "A web-based learning media utilizing Augmented Reality (AR) and interactive 3D models to help users study basic electronics components more visually and engagingly.",
+            tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js", "React Three Fiber", "AR.js", "Sketchfab", "HTML", "CSS", "JavaScript", "Vercel"],
+            fullDesc: "The design and development of web-based learning media that integrates Augmented Reality (AR) technology with interactive 3D models to study basic electronics concepts. Users can explore six electronic components—resistors, capacitors, inductors, diodes, transistors, and integrated circuits (ICs)—through three-dimensional visualizations equipped with informative hotspots on each part of the component. Each model provides explanations regarding its function, characteristics, and working principles, making the learning process much more interactive than conventional methods. The application is designed with a responsive interface so it can be accessed directly through a web browser without the need for additional app installations.",
+            keyInsights: [
+              { title: "1. 3D Visualization of Electronics Components", desc: "Presents interactive 3D models for 6 basic electronics components, providing a detailed and visual learning experience." },
+              { title: "2. Augmented Reality (AR) Integration", desc: "Implements web-based AR technology to offer a more immersive and interactive learning experience without requiring additional app installations." },
+              { title: "3. Informative Hotspots", desc: "Provides a total of 18 educational hotspots on various component parts to explain functions, characteristics, and working principles." },
+              { title: "4. Responsive Interface Design", desc: "Built a responsive user interface using Next.js and Tailwind CSS that functions optimally across various devices." }
+            ],
+            outcome: [
+              "Successfully developed innovative AR and 3D-based learning media to enhance the understanding of basic electronics concepts.",
+              "Increased learning interactivity through informational hotspot features on each electronic component.",
+              "Ensured easy accessibility for users with a web-based approach, eliminating the need to download separate applications."
+            ],
+            linkWeb: "https://konsep-elektronika.vercel.app/",
+            image: "/projects/ar-konsep-elektronika.png"
+          },
       {
                   id: "multitask-plant-disease",
                   title: "Multi-Task CNN with Self-Attention for Plant & Leaf Disease Classification",
