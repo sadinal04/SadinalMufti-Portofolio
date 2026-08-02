@@ -96,13 +96,13 @@ export default function Hero() {
             
             <div className="flex flex-col overflow-hidden">
               <h1 className="font-inter text-3xl sm:text-4xl md:text-3xl lg:text-5xl font-medium leading-[1.2] tracking-tight text-white">
-                <span ref={addToRefs} className="inline-block">Data Analyst</span>
-              </h1>
-              <h1 className="font-inter text-3xl sm:text-4xl md:text-3xl lg:text-5xl font-medium leading-[1.2] tracking-tight text-white">
                 <span ref={addToRefs} className="inline-block">Data Scientist</span>
               </h1>
               <h1 className="font-inter text-3xl sm:text-4xl md:text-3xl lg:text-5xl font-medium leading-[1.2] tracking-tight text-white">
-                <span ref={addToRefs} className="inline-block">Machine Learning Engineer</span>
+                <span ref={addToRefs} className="inline-block">AI Engineer</span>
+              </h1>
+              <h1 className="font-inter text-3xl sm:text-4xl md:text-3xl lg:text-5xl font-medium leading-[1.2] tracking-tight text-white">
+                <span ref={addToRefs} className="inline-block">Fullstack Developer</span>
               </h1>
             </div>
           </div>

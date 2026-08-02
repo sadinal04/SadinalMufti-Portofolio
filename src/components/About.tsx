@@ -11,7 +11,7 @@ import Magnetic from "./Magnetic";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 
-const roles = ["Data Analyst", "Data Scientist", "Machine Learning Engineer"];
+const roles = ["Data Scientist", "AI Engineer", "Fullstack Developer"];
 
 const ResumeRow = ({ title, subtitle, description, period, onClick }: { title: string, subtitle: string, description?: string, period: string, onClick: () => void }) => {
   const [displayText, setDisplayText] = useState(title);
