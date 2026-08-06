@@ -33,6 +33,17 @@ export default function Work() {
       return proj.category.includes(filter);
     }
     return proj.category === filter;
+  }).sort((a, b) => {
+    if (filter === "All") {
+      const getScore = (proj: any) => {
+        const cat = Array.isArray(proj.category) ? proj.category[0] : proj.category;
+        if (cat === "Data & AI Solution") return -1;
+        if (cat === "Web Development") return 1;
+        return 0;
+      };
+      return getScore(a) - getScore(b);
+    }
+    return 0;
   });
 
   useGSAP(() => {

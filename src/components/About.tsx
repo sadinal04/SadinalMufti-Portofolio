@@ -11,7 +11,7 @@ import Magnetic from "./Magnetic";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 
-const roles = ["Data Scientist", "AI Engineer", "Fullstack Developer"];
+const roles = ["Data Analyst", "Data Scientist", "AI Engineer"];
 
 const ResumeRow = ({ title, subtitle, description, period, onClick }: { title: string, subtitle: string, description?: string, period: string, onClick: () => void }) => {
   const [displayText, setDisplayText] = useState(title);
@@ -899,7 +899,7 @@ export default function About() {
             {/* PDF Viewer */}
             <div className="flex-1 w-full bg-[#E5E7EB] overflow-y-auto overscroll-contain modal-scroll-content" style={{ WebkitOverflowScrolling: 'touch' }} data-lenis-prevent="true">
               <iframe 
-                src="/CV/CV_SADINAL%20MUFTI.pdf#view=FitH" 
+                src="/CV/CV_SADINAL%20MUFTI_AI-Engineer.pdf#view=FitH" 
                 className="w-full h-full min-h-[80vh] border-none" 
                 title="CV PDF Viewer"
               />
