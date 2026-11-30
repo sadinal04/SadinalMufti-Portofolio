@@ -162,7 +162,7 @@ export default function AwardDetail() {
 
   if (!award) {
     return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-[#E3E3E3] text-[#1C1D20]">
+      <div className="w-full h-screen flex flex-col items-center justify-center bg-canvas text-ink">
         <h1 className="text-4xl font-bold mb-4">Award Not Found</h1>
         <button onClick={() => router.push("/")} className="underline text-lg">Back to Home</button>
       </div>
@@ -170,7 +170,7 @@ export default function AwardDetail() {
   }
 
   return (
-    <main ref={container} className="w-full min-h-screen bg-[#E3E3E3] text-[#1C1D20] flex flex-col pt-20 pb-16 overflow-hidden">
+    <main ref={container} className="w-full min-h-screen bg-canvas text-ink flex flex-col pt-20 pb-16 overflow-hidden">
       
       {/* Content Wrapper with Padding */}
       <div className="max-w-screen-2xl mx-auto w-full mt-4 px-4 sm:px-12">
@@ -182,7 +182,7 @@ export default function AwardDetail() {
           <div className="lg:col-span-5 flex flex-col gap-4 items-start relative">
             <div className="sticky top-24 flex flex-col gap-8 w-full pr-4">
               <div className="flex flex-col gap-4">
-                <h3 className="reveal-element text-sm font-semibold uppercase tracking-[0.2em] text-[#1C1D20]/50">
+                <h3 className="reveal-element text-sm font-semibold uppercase tracking-[0.2em] text-ink/50">
                   {award.event}
                 </h3>
                 <h1 className="reveal-element text-5xl lg:text-7xl font-bold leading-[1.05] tracking-tighter uppercase w-full">
@@ -191,8 +191,8 @@ export default function AwardDetail() {
               </div>
 
               {/* Editorial Summary / Pull Quote */}
-              <div className="reveal-element pl-6 border-l-2 border-[#1C1D20]/20 max-w-md mt-2">
-                <p className="text-lg font-medium text-[#1C1D20]/70 leading-relaxed">
+              <div className="reveal-element pl-6 border-l-2 border-ink/20 max-w-md mt-2">
+                <p className="text-lg font-medium text-ink/70 leading-relaxed">
                   {award.description}
                 </p>
               </div>
@@ -207,7 +207,7 @@ export default function AwardDetail() {
                       style={{ zIndex: 3 - i, transformOrigin: "bottom center" }}
                     >
                       <div className="w-full h-full rounded-xl shadow-xl border-[6px] border-white overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] grayscale-[50%] opacity-90 hover:grayscale-0 hover:opacity-100 hover:scale-[1.15] hover:-translate-y-4 hover:-rotate-3 hover:shadow-[0_30px_60px_rgba(0,0,0,0.4)] cursor-pointer">
-                        <img src={img} className="w-full h-full object-cover transition-transform duration-700 hover:scale-110" alt="gallery-preview" />
+                        <img loading="lazy" decoding="async" src={img} className="w-full h-full object-cover transition-transform duration-700 hover:scale-110" alt="gallery-preview" />
                       </div>
                     </div>
                   ))}
@@ -221,8 +221,8 @@ export default function AwardDetail() {
             {paragraphs.map((para: string, index: number) => (
               <p 
                 key={index}
-                className={`story-paragraph text-lg sm:text-xl font-light leading-relaxed text-[#1C1D20]/90 text-justify ${
-                  index === 0 ? "first-letter:text-8xl first-letter:font-bold first-letter:text-[#1C1D20] first-letter:mr-3 first-letter:float-left first-letter:leading-[0.85] first-letter:mt-2" : ""
+                className={`story-paragraph text-lg sm:text-xl font-light leading-relaxed text-ink/90 text-justify ${
+                  index === 0 ? "first-letter:text-8xl first-letter:font-bold first-letter:text-ink first-letter:mr-3 first-letter:float-left first-letter:leading-[0.85] first-letter:mt-2" : ""
                 }`}
               >
                 {para}
@@ -235,7 +235,7 @@ export default function AwardDetail() {
       {/* Dynamic Gallery - FULL BLEED */}
       <div className="w-full flex flex-col gap-8 mt-12">
         <div className="max-w-screen-2xl mx-auto w-full px-4 sm:px-12">
-          <h2 className="reveal-element text-2xl font-medium tracking-tight border-b border-[#1C1D20]/10 pb-4">
+          <h2 className="reveal-element text-2xl font-medium tracking-tight border-b border-ink/10 pb-4">
             {t('awards.doc_gallery')}
           </h2>
         </div>
@@ -251,7 +251,7 @@ export default function AwardDetail() {
                     className="flex-shrink-0 relative overflow-hidden rounded-xl shadow-md flex items-center justify-center hover:scale-[1.08] hover:shadow-2xl hover:z-10 transition-all duration-500"
                     style={{ backgroundColor: award.color, height: "380px" }}
                   >
-                    <img 
+                    <img loading="lazy" decoding="async" 
                       src={imgSrc} 
                       alt={`${award.title} Documentation ${index}`} 
                       className="h-full w-auto object-contain p-4" 
@@ -267,7 +267,7 @@ export default function AwardDetail() {
                     className="flex-shrink-0 relative overflow-hidden rounded-xl shadow-md flex items-center justify-center hover:scale-[1.08] hover:shadow-2xl hover:z-10 transition-all duration-500"
                     style={{ backgroundColor: award.color, height: "380px" }}
                   >
-                    <img 
+                    <img loading="lazy" decoding="async" 
                       src={imgSrc} 
                       alt={`${award.title} Documentation ${index}`} 
                       className="h-full w-auto object-contain p-4" 

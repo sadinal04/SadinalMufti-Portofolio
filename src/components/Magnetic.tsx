@@ -8,6 +8,8 @@ export default function Magnetic({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!magnetic.current) return;
+    // Magnetic hover only makes sense with a real mouse; skip on touch devices
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     
     const xTo = gsap.quickTo(magnetic.current, "x", { duration: 1, ease: "elastic.out(1, 0.3)" });
     const yTo = gsap.quickTo(magnetic.current, "y", { duration: 1, ease: "elastic.out(1, 0.3)" });

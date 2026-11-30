@@ -3,12 +3,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Magnetic from "./Magnetic";
+import ThemeToggle from "./ThemeToggle";
+import LanguageToggle from "./LanguageToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function Menu({ isScrolled }: { isScrolled: boolean }) {
-  const { language, setLanguage, t } = useLanguage();
+  const { t } = useLanguage();
   const [isActive, setIsActive] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGPathElement>(null);
@@ -21,7 +23,7 @@ export default function Menu({ isScrolled }: { isScrolled: boolean }) {
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 1024);
     handleResize(); // Initial check
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
@@ -83,7 +85,7 @@ export default function Menu({ isScrolled }: { isScrolled: boolean }) {
         <Magnetic>
           <button
             onClick={() => setIsActive(!isActive)}
-            className="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-[#1C1D20] hover:bg-[#455CE9] transition-colors duration-500 rounded-full flex flex-col items-center justify-center gap-1.5 overflow-hidden group shadow-lg relative"
+            className="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-[#1C1D20] hover:bg-[#455CE9] transition-colors duration-500 rounded-full flex flex-col items-center justify-center gap-1.5 overflow-hidden group shadow-lg relative dark:ring-1 dark:ring-white/15"
           >
             <div className={`w-5 sm:w-6 h-[2px] bg-white transition-transform duration-500 ${isActive ? 'rotate-45 translate-y-[8px]' : ''}`} />
             <div className={`w-5 sm:w-6 h-[2px] bg-white transition-opacity duration-500 ${isActive ? 'opacity-0' : ''}`} />
@@ -103,22 +105,9 @@ export default function Menu({ isScrolled }: { isScrolled: boolean }) {
         className="fixed top-0 right-[-100%] h-screen w-full md:w-[450px] bg-[#1C1D20] z-[60] text-white flex flex-col px-10 sm:px-16 shadow-2xl border-l border-white/10 overflow-y-auto"
       >
         {/* Top Header Area for Language Toggle (Aligned with Close Button) */}
-        <div className="flex-none h-32 flex items-center mt-4">
-          <div className="inline-flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/10 shadow-sm">
-            <button 
-              onClick={() => { setLanguage('en'); setIsActive(false); }}
-              className={`transition-colors duration-300 text-sm tracking-wide ${language === 'en' ? 'text-white font-semibold' : 'text-white/40 hover:text-white/80'}`}
-            >
-              EN
-            </button>
-            <span className="text-white/20 text-xs">|</span>
-            <button 
-              onClick={() => { setLanguage('id'); setIsActive(false); }}
-              className={`transition-colors duration-300 text-sm tracking-wide ${language === 'id' ? 'text-white font-semibold' : 'text-white/40 hover:text-white/80'}`}
-            >
-              ID
-            </button>
-          </div>
+        <div className="flex-none h-32 flex items-center gap-3 mt-4">
+          <LanguageToggle variant="dark" />
+          <ThemeToggle variant="drawer" />
         </div>
 
         {/* Navigation Links */}
@@ -128,7 +117,7 @@ export default function Menu({ isScrolled }: { isScrolled: boolean }) {
           </div>
         
         <div ref={linksRef} className="flex flex-col gap-3 text-4xl sm:text-5xl font-light tracking-tight mb-20 sm:mb-24">
-          <a href="#hero" onClick={(e) => scrollTo(e, '#hero')} className="hover:pl-4 transition-all duration-300 cursor-pointer">Home</a>
+          <a href="#hero" onClick={(e) => scrollTo(e, '#hero')} className="hover:pl-4 transition-all duration-300 cursor-pointer">{t('nav.home')}</a>
           <a href="#about" onClick={(e) => scrollTo(e, '#about')} className="hover:pl-4 transition-all duration-300 cursor-pointer">{t('nav.about')}</a>
           <a href="#work" onClick={(e) => scrollTo(e, '#work')} className="hover:pl-4 transition-all duration-300 cursor-pointer">{t('nav.work')}</a>
           <a href="#awards" onClick={(e) => scrollTo(e, '#awards')} className="hover:pl-4 transition-all duration-300 cursor-pointer">{t('nav.awards')}</a>

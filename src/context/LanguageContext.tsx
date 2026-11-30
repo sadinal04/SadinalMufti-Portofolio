@@ -13,6 +13,7 @@ interface LanguageContextType {
 const translations: Record<Language, Record<string, string>> = {
   en: {
     // Navigation
+    "nav.home": "Home",
     "nav.about": "About",
     "nav.work": "Work",
     "nav.awards": "Awards",
@@ -95,6 +96,7 @@ const translations: Record<Language, Record<string, string>> = {
   },
   id: {
     // Navigation
+    "nav.home": "Beranda",
     "nav.about": "Tentang",
     "nav.work": "Proyek",
     "nav.awards": "Pencapaian",

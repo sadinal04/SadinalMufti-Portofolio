@@ -68,7 +68,9 @@ export default function Work() {
       moveLabelY(clientY);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    // Touch devices never show the followers, so don't track the pointer there
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
@@ -169,7 +171,7 @@ export default function Work() {
   return (
     <>
     <div ref={triggerRef} className="relative w-full z-20 -mt-20">
-      <section id="work" ref={container} className="relative w-full pt-20 sm:pt-28 pb-48 sm:pb-[30vh] px-4 sm:px-12 bg-white text-[#1C1D20] drop-shadow-[0_-20px_25px_rgba(0,0,0,0.05)]">
+      <section id="work" ref={container} className="relative w-full pt-20 sm:pt-28 pb-48 sm:pb-[30vh] px-4 sm:px-12 bg-surface text-ink drop-shadow-[0_-20px_25px_rgba(0,0,0,0.05)]">
       {/* Concave Curve SVG */}
       <svg 
         className="absolute top-0 left-0 w-full h-[70px] sm:h-[120px] -translate-y-[calc(100%-1px)] pointer-events-none" 
@@ -179,13 +181,13 @@ export default function Work() {
         <path 
           className="work-curve" 
           d="M 0 0 Q 50 200 100 0 L 100 100 L 0 100 Z" 
-          fill="#ffffff" 
+          fill="var(--surface)" 
         />
       </svg>
       <div className="max-w-screen-2xl mx-auto flex flex-col">
         {/* Massive Headline */}
         <div className="overflow-hidden mb-8 sm:mb-16">
-          <h2 className="font-inter work-title text-4xl sm:text-7xl lg:text-[90px] font-medium tracking-tight leading-[1.1] max-w-4xl text-[#1C1D20] break-words">
+          <h2 className="font-inter work-title text-4xl sm:text-7xl lg:text-[90px] font-medium tracking-tight leading-[1.1] max-w-4xl text-ink break-words">
             {t('work.title')}
           </h2>
         </div>
@@ -200,8 +202,8 @@ export default function Work() {
                 onClick={() => setFilter(cat)}
                 className={`work-filter flex-shrink-0 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full text-sm sm:text-base font-medium transition-colors duration-300 border ${
                   filter === cat
-                    ? "bg-[#1C1D20] text-white border-[#1C1D20]"
-                    : "bg-transparent text-[#1C1D20] border-[#1C1D20]/20 hover:border-[#1C1D20]"
+                    ? "bg-ink text-surface border-ink"
+                    : "bg-transparent text-ink border-ink/20 hover:border-ink"
                 }`}
               >
                 {displayCategories[cat as keyof typeof displayCategories]}
@@ -212,7 +214,7 @@ export default function Work() {
           <div className="flex items-center gap-2 flex-shrink-0">
             <button 
               onClick={() => setViewMode("list")}
-              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors duration-300 border ${viewMode === 'list' ? 'bg-[#1C1D20] text-white border-[#1C1D20]' : 'bg-transparent text-[#1C1D20] border-[#1C1D20]/20 hover:border-[#1C1D20]'}`}
+              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors duration-300 border ${viewMode === 'list' ? 'bg-ink text-surface border-ink' : 'bg-transparent text-ink border-ink/20 hover:border-ink'}`}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round"/>
@@ -220,7 +222,7 @@ export default function Work() {
             </button>
             <button 
               onClick={() => setViewMode("grid")}
-              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors duration-300 border ${viewMode === 'grid' ? 'bg-[#1C1D20] text-white border-[#1C1D20]' : 'bg-transparent text-[#1C1D20] border-[#1C1D20]/20 hover:border-[#1C1D20]'}`}
+              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors duration-300 border ${viewMode === 'grid' ? 'bg-ink text-surface border-ink' : 'bg-transparent text-ink border-ink/20 hover:border-ink'}`}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <rect x="4" y="4" width="6" height="6" rx="1" />
@@ -236,7 +238,7 @@ export default function Work() {
         <div className="w-full">
           {viewMode === "list" ? (
             <div className="w-full">
-              <div className="hidden lg:flex w-full items-center justify-between py-6 border-b border-[#1C1D20]/10 text-xs font-semibold uppercase tracking-widest text-[#1C1D20]/40">
+              <div className="hidden lg:flex w-full items-center justify-between py-6 border-b border-ink/10 text-xs font-semibold uppercase tracking-widest text-ink/40">
                 <div className="w-[45%]">{t('work.project')}</div>
                 <div className="w-[20%]">{t('work.domain')}</div>
                 <div className="w-[25%]">{t('work.services')}</div>
@@ -255,28 +257,28 @@ export default function Work() {
                     onMouseLeave={() => setModalData({ active: false, index: idx })}
                     onTouchStart={() => setModalData({ active: true, index: idx })}
                     onTouchEnd={() => setModalData({ active: false, index: idx })}
-                    className="work-item relative flex flex-col lg:flex-row lg:items-center justify-between py-6 sm:py-10 lg:py-14 border-b border-[#1C1D20]/20 cursor-pointer gap-2 lg:gap-0"
+                    className="work-item relative flex flex-col lg:flex-row lg:items-center justify-between py-6 sm:py-10 lg:py-14 border-b border-ink/20 cursor-pointer gap-2 lg:gap-0"
                   >
                     <div className="w-full lg:w-[45%] pr-4">
-                      <h3 className={`font-inter text-2xl sm:text-3xl lg:text-[40px] font-normal tracking-tight transition-all duration-500 leading-[1.2] lg:leading-[1.1] ${isHovered ? 'translate-x-4 text-black/40' : ''}`}>
+                      <h3 className={`font-inter text-2xl sm:text-3xl lg:text-[40px] font-normal tracking-tight transition-all duration-500 leading-[1.2] lg:leading-[1.1] ${isHovered ? 'translate-x-4 text-ink/40' : ''}`}>
                         {proj.title}
                       </h3>
                     </div>
                     
                     {/* Mobile-only compact info */}
-                    <div className="w-full flex lg:hidden items-center justify-between text-xs sm:text-sm text-[#1C1D20]/60 uppercase tracking-widest font-semibold mt-2">
+                    <div className="w-full flex lg:hidden items-center justify-between text-xs sm:text-sm text-ink/60 uppercase tracking-widest font-semibold mt-2">
                       <span>{proj.domain}</span>
                       <span>{proj.year}</span>
                     </div>
 
                     {/* Desktop-only columns */}
-                    <div className={`hidden lg:block lg:w-[20%] text-sm sm:text-base transition-colors duration-500 pr-4 ${isHovered ? 'text-black/40' : 'text-[#1C1D20]/80'}`}>
+                    <div className={`hidden lg:block lg:w-[20%] text-sm sm:text-base transition-colors duration-500 pr-4 ${isHovered ? 'text-ink/40' : 'text-ink/80'}`}>
                       {proj.domain}
                     </div>
-                    <div className={`hidden lg:block lg:w-[25%] text-sm sm:text-base transition-colors duration-500 pr-4 line-clamp-2 ${isHovered ? 'text-black/40' : 'text-[#1C1D20]/80'}`}>
+                    <div className={`hidden lg:block lg:w-[25%] text-sm sm:text-base transition-colors duration-500 pr-4 line-clamp-2 ${isHovered ? 'text-ink/40' : 'text-ink/80'}`}>
                       {proj.tags.slice(0, 4).join(" & ")} {proj.tags.length > 4 && "..."}
                     </div>
-                    <div className={`hidden lg:block lg:w-[10%] text-right text-sm sm:text-base transition-colors duration-500 ${isHovered ? 'text-black/40' : 'text-[#1C1D20]/80'}`}>
+                    <div className={`hidden lg:block lg:w-[10%] text-right text-sm sm:text-base transition-colors duration-500 ${isHovered ? 'text-ink/40' : 'text-ink/80'}`}>
                       {proj.year}
                     </div>
                   </div>
@@ -297,8 +299,8 @@ export default function Work() {
                   onTouchEnd={() => setModalData({ active: false, index: idx })}
                   className="work-item cursor-pointer flex flex-col"
                 >
-                  <div className="w-full relative rounded-lg overflow-hidden mb-6 bg-gray-100 flex items-center justify-center">
-                    <img 
+                  <div className="w-full relative rounded-lg overflow-hidden mb-6 bg-surface-muted flex items-center justify-center">
+                    <img loading="lazy" decoding="async" 
                       src={(proj as any).image || "/Background_photo.jpg"} 
                       alt={proj.title} 
                       className={`w-full h-auto transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${isHovered ? 'scale-105' : ''}`} 
@@ -307,12 +309,12 @@ export default function Work() {
                   <h3 className={`font-inter text-2xl sm:text-3xl font-medium tracking-tight mb-2 decoration-2 underline-offset-4 ${isHovered ? 'underline' : ''}`}>
                     {proj.title}
                   </h3>
-                  <div className="flex items-center gap-4 text-sm font-medium text-[#1C1D20]/60 uppercase tracking-wider mb-2">
+                  <div className="flex items-center gap-4 text-sm font-medium text-ink/60 uppercase tracking-wider mb-2">
                     <span>{proj.year}</span>
-                    <span className="w-1 h-1 rounded-full bg-[#1C1D20]/40"></span>
+                    <span className="w-1 h-1 rounded-full bg-ink/40"></span>
                     <span>{Array.isArray(proj.category) ? proj.category.join(", ") : proj.category}</span>
                   </div>
-                  <p className="text-base text-[#1C1D20]/80 line-clamp-2">
+                  <p className="text-base text-ink/80 line-clamp-2">
                     {proj.shortDesc}
                   </p>
                 </div>
@@ -334,8 +336,8 @@ export default function Work() {
         style={{ transform: `translateY(${modalData.index * -100}%)` }}
       >
         {filteredProjects.map((proj, idx) => (
-          <div key={idx} className="w-full h-full flex items-center justify-center relative bg-gray-100">
-            <img src={(proj as any).image || "/Background_photo.jpg"} alt={proj.title} className="w-full h-full object-contain rounded-md shadow-sm" />
+          <div key={idx} className="w-full h-full flex items-center justify-center relative bg-surface-muted">
+            <img loading="lazy" decoding="async" src={(proj as any).image || "/Background_photo.jpg"} alt={proj.title} className="w-full h-full object-contain rounded-md shadow-sm" />
           </div>
         ))}
       </div>

@@ -1,13 +1,52 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Theme tokens ----------
+   Light values are the original design colors, so light mode looks exactly as before.
+   Dark values are applied when <html data-theme="dark">. */
 :root {
-  --background: #E3E3E3;
-  --foreground: #1C1D20;
+  --canvas: #E3E3E3;        /* page background behind sections */
+  --surface: #FFFFFF;       /* main section surfaces */
+  --surface-alt: #F3F3F3;   /* awards section / soft panels */
+  --surface-muted: #F4F4F4; /* cards, chips, image placeholders */
+  --ink: #1C1D20;           /* primary text + borders (used with opacity) */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #08090A;
+  --surface: #111214;
+  --surface-alt: #16171A;
+  --surface-muted: #1D1E22;
+  --ink: #ECECEE;
+  color-scheme: dark;
 }
 
 @theme inline {
   --font-sans: var(--font-roboto);
   --font-inter: var(--font-inter);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+}
+
+/* Smooth colour cross-fade only while switching theme (keeps normal scrolling cheap) */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, fill 0.45s ease !important;
+}
+
+/* Circular reveal when the browser supports View Transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 body, html {

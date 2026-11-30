@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getPortfolioData } from "@/data/portfolio";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -48,7 +49,6 @@ const AwardCard = ({ award, onClick, t }: { award: any, onClick: () => void, t: 
                 alt={`${award.title} - ${idx}`}
                 fill 
                 sizes="(max-width: 768px) 100vw, 50vw"
-                priority={idx === 0}
                 className={`object-cover absolute inset-0 transition-all duration-[400ms] ease-[cubic-bezier(0.25,1,0.5,1)] ${idx === currentImageIndex ? `opacity-100 ${isHovered ? 'scale-[1.03]' : 'scale-100'}` : 'opacity-0 scale-95 z-[-1]'}`}
               />
             ))
@@ -76,10 +76,10 @@ const AwardCard = ({ award, onClick, t }: { award: any, onClick: () => void, t: 
           {award.title}
           <span className={`transition-all duration-500 ${isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}>↗</span>
         </h4>
-        <p className="text-sm sm:text-base font-medium text-[#1C1D20]/60 mb-3 uppercase tracking-wider">
+        <p className="text-sm sm:text-base font-medium text-ink/60 mb-3 uppercase tracking-wider">
           {award.event}
         </p>
-        <p className={`text-base sm:text-lg font-light leading-relaxed text-[#1C1D20]/80 transition-opacity duration-300 ${isHovered ? 'opacity-70' : ''}`}>
+        <p className={`text-base sm:text-lg font-light leading-relaxed text-ink/80 transition-opacity duration-300 ${isHovered ? 'opacity-70' : ''}`}>
           {award.description}
         </p>
       </div>
@@ -128,7 +128,7 @@ const CertRow = ({ cert }: { cert: any }) => {
       onMouseLeave={stopGlitch}
       onTouchStart={startGlitch}
       onTouchEnd={stopGlitch}
-      className="cert-item relative flex flex-col justify-center py-6 sm:py-8 border-b border-[#1C1D20]/10 overflow-hidden cursor-pointer"
+      className="cert-item relative flex flex-col justify-center py-6 sm:py-8 border-b border-ink/10 overflow-hidden cursor-pointer"
     >
       {/* Background Hover Effect: Matrix Grid */}
       <div className={`absolute inset-0 bg-[#455CE9] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] -z-20 ${isHovered ? 'translate-y-0' : 'translate-y-[101%]'}`} />
@@ -145,11 +145,11 @@ const CertRow = ({ cert }: { cert: any }) => {
         {/* Left: Name & Issuer */}
         <div className="flex flex-col gap-1 w-full lg:w-5/12 overflow-hidden">
           <h4 className={`text-xl sm:text-2xl tracking-tight font-mono lg:font-sans lg:min-h-[auto] block truncate ${isHovered ? 'font-bold' : 'font-medium'}`} title={cert.name}>{displayText}</h4>
-          <span className={`text-sm uppercase tracking-wider transition-colors duration-300 block truncate ${isHovered ? 'font-bold text-white/90' : 'font-semibold text-[#1C1D20]/60'}`}>{cert.issuer}</span>
+          <span className={`text-sm uppercase tracking-wider transition-colors duration-300 block truncate ${isHovered ? 'font-bold text-white/90' : 'font-semibold text-ink/60'}`}>{cert.issuer}</span>
         </div>
 
         {/* Center: Skills */}
-        <div className={`flex flex-col gap-1 w-full lg:w-4/12 lg:text-center transition-colors duration-300 ${isHovered ? 'text-white/90' : 'text-[#1C1D20]/80'}`}>
+        <div className={`flex flex-col gap-1 w-full lg:w-4/12 lg:text-center transition-colors duration-300 ${isHovered ? 'text-white/90' : 'text-ink/80'}`}>
           <span className="text-xs uppercase tracking-widest opacity-50">{t('awards.skills')}</span>
           <span className={`text-sm sm:text-base ${isHovered ? 'font-normal' : 'font-light'}`}>{cert.skills}</span>
         </div>
@@ -161,7 +161,7 @@ const CertRow = ({ cert }: { cert: any }) => {
             {cert.credentialId && <span className="text-xs uppercase tracking-wider opacity-60">ID: {cert.credentialId}</span>}
           </div>
           {cert.link && (
-            <div className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-500 ${isHovered ? 'border-white -rotate-45 bg-white text-[#0A0A0A]' : 'border-[#1C1D20]/20'}`}>
+            <div className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-500 ${isHovered ? 'border-white -rotate-45 bg-white text-[#0A0A0A]' : 'border-ink/20'}`}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </div>
           )}
@@ -234,13 +234,22 @@ export default function Awards() {
     );
 
     // Hover interactive GSAP
-    const marqueeContainer = document.querySelector('.marquee-container');
+    const marqueeContainer = container.current?.querySelector('.marquee-container');
+    const slowDown = () => gsap.to([mq1, mq2], { timeScale: 0.2, duration: 0.5 }); // Slow down drastically on hover
+    const speedUp = () => gsap.to([mq1, mq2], { timeScale: 1, duration: 0.5 }); // Resume normal speed
     if (marqueeContainer) {
-      marqueeContainer.addEventListener('mouseenter', () => {
-        gsap.to([mq1, mq2], { timeScale: 0.2, duration: 0.5 }); // Slow down drastically on hover
-      });
-      marqueeContainer.addEventListener('mouseleave', () => {
-        gsap.to([mq1, mq2], { timeScale: 1, duration: 0.5 }); // Resume normal speed
+      marqueeContainer.addEventListener('mouseenter', slowDown);
+      marqueeContainer.addEventListener('mouseleave', speedUp);
+
+      // Only animate the marquee while it's on screen
+      ScrollTrigger.create({
+        trigger: marqueeContainer,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (e) => {
+          if (e.isActive) { mq1.resume(); mq2.resume(); }
+          else { mq1.pause(); mq2.pause(); }
+        },
       });
     }
 
@@ -255,6 +264,10 @@ export default function Awards() {
         }
       }
     );
+    return () => {
+      marqueeContainer?.removeEventListener('mouseenter', slowDown);
+      marqueeContainer?.removeEventListener('mouseleave', speedUp);
+    };
   }, { scope: container });
 
   const handleAwardClick = (id: string) => {
@@ -264,7 +277,7 @@ export default function Awards() {
   };
 
   return (
-    <section id="awards" ref={container} className="relative w-full py-24 sm:py-32 bg-[#F3F3F3] text-[#1C1D20] z-10 overflow-hidden rounded-t-[3rem] shadow-[0_-20px_50px_rgba(0,0,0,0.15)]">
+    <section id="awards" ref={container} className="relative w-full py-24 sm:py-32 bg-surface-alt text-ink z-10 overflow-hidden rounded-t-[3rem] shadow-[0_-20px_50px_rgba(0,0,0,0.15)]">
       
       <div className="max-w-screen-2xl mx-auto flex flex-col px-4 sm:px-12">
         
@@ -272,7 +285,7 @@ export default function Awards() {
         <div className="award-section w-full mb-12 sm:mb-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
             <h2 className="font-inter text-3xl sm:text-4xl lg:text-6xl font-medium tracking-tight whitespace-pre-line">{t('awards.title')}</h2>
-            <p className="text-[#1C1D20]/60 max-w-sm text-sm sm:text-base lg:text-lg">
+            <p className="text-ink/60 max-w-sm text-sm sm:text-base lg:text-lg">
               {t('awards.subtitle')}
             </p>
           </div>
@@ -284,7 +297,7 @@ export default function Awards() {
         
         {/* Row 1 (Moves Left) */}
         <div className="w-full flex">
-          <div className="marquee-track-1 flex gap-6 sm:gap-8 w-max">
+          <div className="marquee-track-1 flex gap-6 sm:gap-8 w-max will-change-transform">
             {[...row1, ...row1, ...row1].map((item, i) => (
               <div 
                 key={`r1-${i}`} 
@@ -292,7 +305,7 @@ export default function Awards() {
                 style={{ backgroundColor: item.color }}
               >
                 <div className="relative w-full h-full shadow-lg transition-transform duration-500 ease-out group-hover/marquee-item:scale-[1.15] group-hover/marquee-item:shadow-2xl z-0 group-hover/marquee-item:z-10">
-                  <Image src={item.img} alt="Preview" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover grayscale group-hover/marquee-item:grayscale-0 transition-all duration-500" />
+                  <Image src={item.img} alt="Preview" fill sizes="(max-width: 640px) 160px, 240px" className="object-cover grayscale group-hover/marquee-item:grayscale-0 transition-all duration-500" />
                 </div>
               </div>
             ))}
@@ -301,7 +314,7 @@ export default function Awards() {
 
         {/* Row 2 (Moves Right) */}
         <div className="w-full flex">
-          <div className="marquee-track-2 flex gap-6 sm:gap-8 w-max">
+          <div className="marquee-track-2 flex gap-6 sm:gap-8 w-max will-change-transform">
             {[...row2, ...row2, ...row2].map((item, i) => (
               <div 
                 key={`r2-${i}`} 
@@ -309,7 +322,7 @@ export default function Awards() {
                 style={{ backgroundColor: item.color }}
               >
                 <div className="relative w-full h-full shadow-lg transition-transform duration-500 ease-out group-hover/marquee-item:scale-[1.15] group-hover/marquee-item:shadow-2xl z-0 group-hover/marquee-item:z-10">
-                  <Image src={item.img} alt="Preview" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover grayscale group-hover/marquee-item:grayscale-0 transition-all duration-500" />
+                  <Image src={item.img} alt="Preview" fill sizes="(max-width: 640px) 160px, 240px" className="object-cover grayscale group-hover/marquee-item:grayscale-0 transition-all duration-500" />
                 </div>
               </div>
             ))}
@@ -335,13 +348,13 @@ export default function Awards() {
 
 
         {/* fications - Full Width Interactive List */}
-        <div className="award-section cert-container w-full border-t border-[#1C1D20]/20 pt-16 sm:pt-24 mb-24">
+        <div className="award-section cert-container w-full border-t border-ink/20 pt-16 sm:pt-24 mb-24">
           <div className="overflow-hidden mb-8 sm:mb-16">
             <h2 className="font-inter text-3xl sm:text-4xl lg:text-6xl xl:text-7xl font-medium tracking-tight leading-[1.1] max-w-none">
               {t('awards.cert_title')}
             </h2>
           </div>
-          <div className="flex flex-col border-t border-[#1C1D20]/10">
+          <div className="flex flex-col border-t border-ink/10">
             {portfolioData.certifications.map((cert: any, i: number) => (
               <CertRow key={i} cert={cert} />
             ))}

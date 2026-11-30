@@ -23,22 +23,26 @@ export default function Hero() {
       { yPercent: 0, duration: 1.2, stagger: 0.1, delay: 0.2 }
     );
 
-    // Infinite Marquee Slider using GSAP
+    // Infinite Marquee Slider (runs on GSAP's shared ticker, frame-rate independent,
+    // and paused while the hero is off-screen so it costs nothing elsewhere)
     let xPercent = 0;
     let direction = -1;
+    let running = false;
+    const setX = gsap.quickSetter(sliderRef.current, "xPercent");
 
-      const animateSlider = () => {
-        if (!sliderRef.current) return;
-        if (xPercent < -50) { // Reset point is exactly at 50% of the container (which equals 1 block)
-          xPercent = 0;
-        } else if (xPercent > 0) {
-          xPercent = -50;
-        }
-        gsap.set(sliderRef.current, { xPercent: xPercent });
-        xPercent += 0.015 * direction;
-        requestAnimationFrame(animateSlider);
-      };
-      requestAnimationFrame(animateSlider);
+    const animateSlider = () => {
+      if (xPercent < -50) { // Reset point is exactly at 50% of the container (which equals 1 block)
+        xPercent = 0;
+      } else if (xPercent > 0) {
+        xPercent = -50;
+      }
+      setX(xPercent);
+      // Same speed as before at 60fps, but consistent on 90/120/144Hz screens
+      xPercent += 0.015 * direction * gsap.ticker.deltaRatio(60);
+    };
+    const start = () => { if (!running) { running = true; gsap.ticker.add(animateSlider); } };
+    const stop = () => { if (running) { running = false; gsap.ticker.remove(animateSlider); } };
+    start();
 
     ScrollTrigger.create({
       trigger: container.current,
@@ -46,7 +50,8 @@ export default function Hero() {
       end: "bottom top",
       onUpdate: (e) => {
         direction = e.direction === 1 ? -1 : 1;
-      }
+      },
+      onToggle: (e) => (e.isActive ? start() : stop()),
     });
 
     // Parallax background
@@ -63,6 +68,8 @@ export default function Hero() {
         }
       });
     }
+
+    return () => stop();
   }, { scope: container });
 
   const addToRefs = (el: HTMLSpanElement | null) => {
@@ -75,8 +82,8 @@ export default function Hero() {
     <section id="hero" ref={container} className="relative h-[calc(100dvh+40px)] w-full bg-[#1C1D20] overflow-hidden text-[#E3E3E3]">
       
       {/* Parallax Background Image */}
-      <div className="absolute inset-0 z-0" data-speed="0.5">
-        <Image src="/background_4.png" alt="Hero Background" fill sizes="100vw" priority className="object-cover" quality={100} />
+      <div className="absolute inset-0 z-0 will-change-transform" data-speed="0.5">
+        <Image src="/background_4.png" alt="Hero Background" fill sizes="100vw" priority className="object-cover" quality={90} />
       </div>
 
       {/* Main Content Wrapper (Middle of the screen) */}
@@ -136,7 +143,7 @@ export default function Hero() {
 
       {/* Sliding Marquee (Absolute Bottom of Screen, Massive text) */}
       <div className="absolute bottom-[calc(40px+0.5rem)] sm:bottom-[calc(40px+1.5rem)] left-0 w-full z-20 flex pointer-events-none overflow-hidden">
-        <div ref={sliderRef} className="flex whitespace-nowrap text-[15vw] sm:text-[12vw] font-medium tracking-tighter leading-none text-white drop-shadow-2xl relative">
+        <div ref={sliderRef} className="flex whitespace-nowrap text-[15vw] sm:text-[12vw] font-medium tracking-tighter leading-none text-white drop-shadow-2xl relative will-change-transform">
           <div className="flex shrink-0">
             <p className="pr-12">Sadinal Mufti —</p>
             <p className="pr-12">Sadinal Mufti —</p>

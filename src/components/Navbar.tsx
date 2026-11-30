@@ -1,70 +1,65 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import Menu from "./Menu";
-import Magnetic from "./Magnetic";
+import ThemeToggle from "./ThemeToggle";
+import LanguageToggle from "./LanguageToggle";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import gsap from "gsap";
 
-const NavItem = ({ title, target, onClick }: { title: string, target: string, onClick: (e: React.MouseEvent, target: string) => void }) => {
-  const handleMouseEnter = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const letterSpans = e.currentTarget.querySelectorAll('.letter');
-    const chars = "!<>-_\\\\/[]{}—=+*^?#________";
-    
-    letterSpans.forEach((span, index) => {
-      if (title[index] === ' ') return; // skip spaces
-      
-      const original = title[index];
-      let obj = { value: 0 };
-      
-      gsap.to(obj, {
-        value: 1,
-        duration: 0.3 + (Math.random() * 0.2), // Random speed per letter
-        ease: "none",
-        onUpdate: () => {
-          if (obj.value < 0.8) {
-            span.innerHTML = chars[Math.floor(Math.random() * chars.length)];
-          } else {
-            span.innerHTML = original;
-          }
-        },
-        onComplete: () => {
-          span.innerHTML = original;
-        }
-      });
-    });
-  };
-
+/**
+ * Nav link with a "rolling letters" hover: every letter slides up and an identical
+ * copy rolls in from below, staggered left→right. Pure CSS transforms (GPU only).
+ */
+const NavItem = ({
+  title,
+  target,
+  index,
+  active,
+  onClick,
+  onHover,
+  itemRef,
+}: {
+  title: string;
+  target: string;
+  index: number;
+  active: boolean;
+  onClick: (e: React.MouseEvent, target: string) => void;
+  onHover: (index: number) => void;
+  itemRef: (el: HTMLAnchorElement | null) => void;
+}) => {
+  const letters = title.split("");
   return (
-    <Magnetic>
-      <a href={target} onClick={(e) => onClick(e, target)} onMouseEnter={handleMouseEnter} className="nav-link cursor-pointer relative flex items-center justify-center text-white hover:text-white/80 transition-colors duration-300">
-        {/* Invisible clone to hold the exact stable width */}
-        <span className="opacity-0 pointer-events-none flex">
-          {title.split("").map((char, i) => (
-            <span key={`clone-${i}`} className="inline-block" style={{ whiteSpace: char === ' ' ? 'pre' : 'normal', minWidth: char !== ' ' ? '9px' : 'auto', textAlign: 'center' }}>
-              {char}
-            </span>
-          ))}
-        </span>
-        
-        {/* Visible animated letters */}
-        <span className="absolute top-0 left-0 w-full h-full flex justify-center items-center pointer-events-none">
-          {title.split("").map((char, i) => (
-            <span key={i} className="letter inline-block" style={{ whiteSpace: char === ' ' ? 'pre' : 'normal', minWidth: char !== ' ' ? '9px' : 'auto', textAlign: 'center' }}>
-              {char}
-            </span>
-          ))}
-        </span>
-      </a>
-    </Magnetic>
+    <a
+      ref={itemRef}
+      href={target}
+      onClick={(e) => onClick(e, target)}
+      onMouseEnter={() => onHover(index)}
+      onFocus={() => onHover(index)}
+      className={`nav-link group/link relative z-10 flex items-center h-9 px-4 rounded-full cursor-pointer transition-colors duration-500 ${active ? "text-white" : "text-[#1C1D20]/75 dark:text-white/70 dark:hover:text-white"}`}
+    >
+      <span className="sr-only">{title}</span>
+      <span aria-hidden className="relative flex overflow-hidden leading-[1.2]">
+        {letters.map((char, i) => (
+          <span
+            key={`${title}-${i}`}
+            className="relative inline-block transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/link:-translate-y-full"
+            style={{ transitionDelay: `${i * 22}ms`, whiteSpace: "pre" }}
+          >
+            {char}
+            <span className="absolute left-0 top-full">{char}</span>
+          </span>
+        ))}
+      </span>
+    </a>
   );
 };
 
 export default function Navbar() {
   const [isMenuHidden, setIsMenuHidden] = useState(false);
   const [isLightSection, setIsLightSection] = useState(false);
-  const { language, setLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
 
   useEffect(() => {
     // Intro animation
@@ -77,10 +72,19 @@ export default function Navbar() {
       );
     }
     
+    // Frosted capsules grow in from their centre, then the links drop in one by one
+    if (document.querySelector(".nav-capsule")) {
+      tl.fromTo(".nav-capsule",
+        { opacity: 0, scaleX: 0.6, y: -12 },
+        { opacity: 1, scaleX: 1, y: 0, duration: 0.9, stagger: 0.12, ease: "expo.out", clearProps: "transform" },
+        "-=0.7"
+      );
+    }
+
     if (document.querySelector(".nav-link")) {
-      tl.fromTo(".nav-link", 
-        { y: -20, opacity: 0 }, 
-        { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power3.out" },
+      tl.fromTo(".nav-link",
+        { y: -14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, stagger: 0.07, ease: "power3.out", clearProps: "transform,opacity" },
         "-=0.6"
       );
     }
@@ -101,13 +105,53 @@ export default function Navbar() {
       }
     };
     
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        handleScroll();
+      });
+    };
+    handleScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const pathname = usePathname();
   const router = useRouter();
   const [backTarget, setBackTarget] = useState("");
+
+  // ---- Sliding highlight behind the hovered link (rests on "Home" while on the hero) ----
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const highlightRef = useRef<HTMLSpanElement>(null);
+  const [hoverIndex, setHoverIndex] = useState(0);
+
+  const moveHighlight = useCallback((index: number, instant = false) => {
+    const el = linkRefs.current[index];
+    const hl = highlightRef.current;
+    if (!el || !hl) return;
+    gsap.to(hl, {
+      x: el.offsetLeft,
+      width: el.offsetWidth,
+      duration: instant ? 0 : 0.55,
+      ease: "expo.out",
+      overwrite: true,
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    moveHighlight(hoverIndex, true);
+    // re-measure after fonts load / language change (link widths change)
+    const id = window.setTimeout(() => moveHighlight(hoverIndex, true), 300);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language, pathname]);
+
+  useEffect(() => {
+    moveHighlight(hoverIndex);
+  }, [hoverIndex, moveHighlight]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -162,10 +206,10 @@ export default function Navbar() {
   return (
     <>
       <nav className="fixed top-0 left-0 w-full pt-8 pb-4 px-4 sm:px-12 flex justify-between items-start z-[60] pointer-events-none transition-all duration-500">
-        <div className="w-full max-w-screen-2xl mx-auto flex justify-between items-start">
+        <div className="relative w-full max-w-screen-2xl mx-auto flex justify-between items-start">
         {/* Left Side: Logo OR Back Button */}
         <div 
-          className={`font-semibold text-lg tracking-tight pointer-events-auto group cursor-pointer overflow-hidden flex flex-col relative h-[28px] ${pathname !== "/" ? 'w-[100px]' : 'w-[180px]'} transition-all duration-300 ${pathname === "/" ? (isLightSection ? 'text-[#1C1D20]' : 'text-white drop-shadow-md') : 'text-[#1C1D20]'}`}
+          className={`font-semibold text-lg tracking-tight pointer-events-auto group cursor-pointer overflow-hidden flex flex-col relative h-[28px] ${pathname !== "/" ? 'w-[100px]' : 'w-[180px]'} transition-all duration-300 ${pathname === "/" ? (isLightSection ? 'text-ink' : 'text-[#1C1D20] dark:text-white dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)]') : 'text-ink'}`}
           style={{ opacity: isMenuHidden && pathname === "/" ? 0 : 1, pointerEvents: isMenuHidden && pathname === "/" ? 'none' : 'auto' }}
         >
           <div className="nav-logo w-full h-full flex flex-col relative">
@@ -192,33 +236,60 @@ export default function Navbar() {
         
         {/* Inline Links (Visible only at the top of the homepage on desktop) */}
         {pathname === "/" && (
-          <div className={`hidden lg:flex pointer-events-auto items-center gap-8 lg:gap-12 font-inter font-semibold text-xs lg:text-sm tracking-widest transition-opacity duration-300 drop-shadow-md ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-            <NavItem title="Home" target="#hero" onClick={scrollTo} />
-            <NavItem title={t('nav.about')} target="#about" onClick={scrollTo} />
-            <NavItem title={t('nav.work')} target="#work" onClick={scrollTo} />
-            <NavItem title={t('nav.awards')} target="#awards" onClick={scrollTo} />
-            <NavItem title={t('nav.contact')} target="#contact" onClick={scrollTo} />
-            
-            {/* Language Toggle */}
-            <div className="flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20 ml-2">
-              <button 
-                onClick={() => setLanguage('en')}
-                className={`transition-colors duration-300 ${language === 'en' ? 'text-white font-bold' : 'text-white/80 hover:text-white'}`}
-              >
-                EN
-              </button>
-              <span className="text-white/50">|</span>
-              <button 
-                onClick={() => setLanguage('id')}
-                className={`transition-colors duration-300 ${language === 'id' ? 'text-white font-bold' : 'text-white/80 hover:text-white'}`}
-              >
-                ID
-              </button>
+          <>
+          {/* Links capsule — centred on the page */}
+          <div className={`hidden lg:flex absolute top-0 left-1/2 -translate-x-1/2 pointer-events-auto items-center font-inter transition-all duration-500 ${isMenuHidden ? 'opacity-0 -translate-y-3 pointer-events-none' : 'opacity-100 translate-y-0'}`}>
+            <div
+              onMouseLeave={() => setHoverIndex(0)}
+              className="nav-capsule relative flex items-center p-1 rounded-full bg-white/55 backdrop-blur-md border border-white/70 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:bg-[#111214]/70 dark:border-white/10 dark:shadow-[0_10px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] text-[11px] xl:text-xs font-semibold uppercase tracking-[0.16em]"
+            >
+              {/* Sliding dark highlight */}
+              <span
+                ref={highlightRef}
+                aria-hidden
+                className="absolute left-0 top-1 bottom-1 w-0 rounded-full bg-[#1C1D20] shadow-[0_6px_18px_rgba(28,29,32,0.35)] dark:bg-[#455CE9] dark:shadow-[0_0_22px_rgba(69,92,233,0.65)] will-change-transform"
+              />
+              {[
+                { title: t('nav.home'), target: "#hero" },
+                { title: t('nav.about'), target: "#about" },
+                { title: t('nav.work'), target: "#work" },
+                { title: t('nav.awards'), target: "#awards" },
+                { title: t('nav.contact'), target: "#contact" },
+              ].map((item, i) => (
+                <NavItem
+                  key={item.target}
+                  index={i}
+                  title={item.title}
+                  target={item.target}
+                  active={hoverIndex === i}
+                  onClick={scrollTo}
+                  onHover={setHoverIndex}
+                  itemRef={(el) => { linkRefs.current[i] = el; }}
+                />
+              ))}
             </div>
           </div>
+
+          {/* Settings capsule: language + theme (right side) */}
+          <div className={`hidden lg:flex pointer-events-auto items-center transition-all duration-500 ${isMenuHidden ? 'opacity-0 -translate-y-3 pointer-events-none' : 'opacity-100 translate-y-0'}`}>
+            <div className="nav-capsule flex items-center gap-1 p-1 rounded-full bg-white/55 backdrop-blur-md border border-white/70 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:bg-[#111214]/70 dark:border-white/10 dark:shadow-[0_10px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]">
+              <LanguageToggle variant="light" className="!bg-transparent" />
+              <span className="w-px h-5 bg-[#1C1D20]/15 dark:bg-white/15" aria-hidden />
+              <ThemeToggle variant="capsule" />
+            </div>
+          </div>
+          </>
         )}
         </div>
       </nav>
+      {/* Mobile/Tablet theme toggle on the hero (desktop uses the inline nav) */}
+      {pathname === "/" && (
+        <div
+          className={`lg:hidden fixed top-[26px] right-[84px] sm:top-[46px] sm:right-[108px] z-[55] transition-opacity duration-300 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        >
+          <ThemeToggle variant="frost" />
+        </div>
+      )}
       <Menu isScrolled={pathname === "/" ? isMenuHidden : true} />
     </>
   );

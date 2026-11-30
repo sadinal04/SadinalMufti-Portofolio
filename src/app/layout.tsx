@@ -29,8 +29,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${roboto.variable} font-sans antialiased`}>
-      <body className="min-h-screen bg-[#E3E3E3] text-[#1C1D20] overflow-x-clip">
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${inter.variable} ${roboto.variable} font-sans antialiased`}>
+      <head>
+        {/* Apply the saved theme before first paint to avoid a light/dark flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-canvas text-ink overflow-x-clip">
         <LanguageProvider>
           <TransitionOverlay />
           <SmoothScroll />
