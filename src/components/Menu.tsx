@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Magnetic from "./Magnetic";
 import ThemeToggle from "./ThemeToggle";
+import { scrollToSection } from "@/utils/scroll";
 import LanguageToggle from "./LanguageToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -62,19 +63,14 @@ export default function Menu({ isScrolled }: { isScrolled: boolean }) {
     // Allow a tiny delay for menu to start closing before scrolling
     setTimeout(() => {
       if (pathname !== "/") {
+        // Go home, then TransitionOverlay jumps to the section before revealing the page
+        sessionStorage.setItem('scrollTarget', target);
         const { transitionPageOut } = require("@/utils/transition");
-        transitionPageOut("/" + target, router);
+        transitionPageOut("/", router);
         return;
       }
 
-      if (target === '#contact') {
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-      } else if (target === '#hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        const el = document.querySelector(target);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }
+      scrollToSection(target);
     }, 400); // Increased delay slightly to allow sliding out
   };
 

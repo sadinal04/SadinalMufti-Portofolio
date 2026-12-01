@@ -10,6 +10,7 @@ import Image from "next/image";
 import Magnetic from "./Magnetic";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
+import { scrollToSection } from "@/utils/scroll";
 
 const roles = ["Data Analyst", "Data Scientist", "AI Engineer"];
 
@@ -420,7 +421,7 @@ export default function About() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                   {t('about.cv')}
                 </button>
-                <a href="#contact" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }} className="w-full flex items-center justify-center gap-2 bg-[#455CE9] text-white py-2.5 rounded-xl font-medium shadow-md shadow-[#455CE9]/30 hover:bg-[#1C1D20] transition-colors duration-300 text-xs sm:text-sm">
+                <a href="#contact" onClick={(e) => { e.preventDefault(); scrollToSection('#contact'); }} className="w-full flex items-center justify-center gap-2 bg-[#455CE9] text-white py-2.5 rounded-xl font-medium shadow-md shadow-[#455CE9]/30 hover:bg-[#1C1D20] transition-colors duration-300 text-xs sm:text-sm">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                   {t('about.contact')}
                 </a>
@@ -770,8 +771,8 @@ export default function About() {
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedDetail(null);
-                    const el = document.querySelector('#awards');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    // wait a frame so the modal's scroll lock is released first
+                    requestAnimationFrame(() => scrollToSection('#awards'));
                   }}
                 >
                   {t('about.view_awards')}

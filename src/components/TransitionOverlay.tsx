@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { usePathname } from "next/navigation";
+import { scrollToSection } from "@/utils/scroll";
 
 export default function TransitionOverlay() {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -27,11 +28,10 @@ export default function TransitionOverlay() {
       const scrollTarget = sessionStorage.getItem('scrollTarget');
       if (scrollTarget) {
         sessionStorage.removeItem('scrollTarget');
-        // Instantly scroll before the page reveals
-        setTimeout(() => {
-          const el = document.querySelector(scrollTarget);
-          if (el) el.scrollIntoView();
-        }, 50); // slight delay to ensure DOM is ready
+        // Jump to the section while the overlay still covers the screen. Run twice: once
+        // as soon as the pins exist, and again after late layout (images/fonts) settles.
+        setTimeout(() => scrollToSection(scrollTarget, { immediate: true }), 60);
+        setTimeout(() => scrollToSection(scrollTarget, { immediate: true }), 350);
       }
     }
     

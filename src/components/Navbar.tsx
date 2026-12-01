@@ -4,6 +4,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from
 import Menu from "./Menu";
 import ThemeToggle from "./ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
+import { scrollToSection } from "@/utils/scroll";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import gsap from "gsap";
@@ -191,16 +192,7 @@ export default function Navbar() {
       return;
     }
     
-    if (target) {
-      if (target === '#contact') {
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-      } else if (target === '#hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        const el = document.querySelector(target);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
+    if (target) scrollToSection(target);
   };
 
   return (
