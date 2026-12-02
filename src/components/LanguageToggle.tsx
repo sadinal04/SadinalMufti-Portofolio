@@ -34,9 +34,9 @@ export default function LanguageToggle({
       : "bg-white/5 border border-white/10";
   const pill =
     variant === "light"
-      ? "bg-[#1C1D20] shadow-[0_4px_14px_rgba(28,29,32,0.35)] dark:bg-[#455CE9] dark:shadow-[0_0_18px_rgba(69,92,233,0.6)]"
+      ? "bg-[#1C1D20] shadow-[0_4px_14px_rgba(28,29,32,0.35)] dark:bg-white dark:shadow-[0_4px_14px_rgba(0,0,0,0.4)]"
       : "bg-white shadow-[0_4px_14px_rgba(255,255,255,0.15)]";
-  const activeText = variant === "light" ? "text-white" : "text-[#1C1D20]";
+  const activeText = variant === "light" ? "text-white dark:text-[#1C1D20]" : "text-[#1C1D20]";
   const idleText =
     variant === "light"
       ? "text-[#1C1D20]/55 hover:text-[#1C1D20] dark:text-white/50 dark:hover:text-white"
@@ -67,7 +67,7 @@ export default function LanguageToggle({
               setLanguage(opt.value);
               onChange?.(opt.value);
             }}
-            className={`relative z-10 min-w-[38px] h-7 px-2.5 rounded-full text-[11px] font-bold tracking-[0.15em] flex items-center justify-center gap-1 transition-colors duration-300 ${active ? activeText : idleText}`}
+            className={`relative z-10 min-w-[42px] h-8 px-3 rounded-full text-[12px] font-bold tracking-[0.15em] flex items-center justify-center gap-1 transition-colors duration-300 ${active ? activeText : idleText}`}
           >
             {opt.label}
           </button>

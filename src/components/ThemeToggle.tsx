@@ -57,26 +57,30 @@ export function setTheme(next: Theme, origin?: { x: number; y: number }) {
   window.setTimeout(() => root.classList.remove("theme-switching"), 500);
 }
 
-type Variant = "glass" | "drawer" | "capsule" | "frost";
+type Variant = "glass" | "drawer" | "capsule" | "frost" | "plain";
 
 export default function ThemeToggle({ variant = "glass", className = "" }: { variant?: Variant; className?: string }) {
   const isDark = useTheme() === "dark";
 
-  const variants: Record<Variant, string> = {
+  const variants: Record<Exclude<Variant, "plain">, string> = {
     // white glass over dark imagery
     glass: "bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20",
     // inside the dark side drawer
     drawer: "bg-white/5 border border-white/10 text-white/80 hover:text-white hover:bg-white/10",
     // inside the frosted hero nav capsule: filled dark when dark mode is on
     capsule: isDark
-      ? "bg-[#455CE9] text-white shadow-[0_0_18px_rgba(69,92,233,0.6)]"
-      : "text-[#1C1D20] hover:bg-[#1C1D20]/10",
+      ? "!w-10 !h-10 bg-white text-[#1C1D20] shadow-[0_4px_14px_rgba(0,0,0,0.4)]"
+      : "!w-10 !h-10 bg-[#1C1D20] text-white shadow-[0_4px_14px_rgba(28,29,32,0.3)]",
     // standalone frosted button on the light-grey hero (mobile)
     frost: isDark
-      ? "bg-[#111214]/75 backdrop-blur-md text-white border border-white/15 shadow-[0_0_20px_rgba(69,92,233,0.45)]"
+      ? "bg-[#111214]/75 backdrop-blur-md text-white border border-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.35)]"
       : "bg-white/60 backdrop-blur-md border border-white/70 text-[#1C1D20] shadow-[0_6px_20px_rgba(0,0,0,0.08)] hover:bg-white/80",
   };
-  const base = variants[variant];
+  const base =
+    variant === "plain"
+      ? // bare icon for the minimal hero navbar
+        "!w-7 !h-7 text-white hover:text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] dark:text-[#1C1D20]/75 dark:hover:text-[#1C1D20] dark:drop-shadow-none"
+      : variants[variant as Exclude<Variant, "plain">];
 
   return (
     <button
@@ -88,7 +92,7 @@ export default function ThemeToggle({ variant = "glass", className = "" }: { var
     >
       {/* Sun */}
       <svg
-        className={`absolute w-[18px] h-[18px] transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${isDark ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-50"}`}
+        className={`absolute w-[18px] h-[18px] transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${isDark ? "opacity-0 -rotate-90 scale-50" : "opacity-100 rotate-0 scale-100"}`}
         viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
       >
         <circle cx="12" cy="12" r="4" />
@@ -96,7 +100,7 @@ export default function ThemeToggle({ variant = "glass", className = "" }: { var
       </svg>
       {/* Moon */}
       <svg
-        className={`absolute w-[17px] h-[17px] transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${isDark ? "opacity-0 rotate-90 scale-50" : "opacity-100 rotate-0 scale-100"}`}
+        className={`absolute w-[17px] h-[17px] transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${isDark ? "opacity-100 rotate-0 scale-100" : "opacity-0 rotate-90 scale-50"}`}
         viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
       >
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />

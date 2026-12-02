@@ -3,15 +3,14 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import Menu from "./Menu";
 import ThemeToggle from "./ThemeToggle";
-import LanguageToggle from "./LanguageToggle";
 import { scrollToSection } from "@/utils/scroll";
 import { usePathname, useRouter } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import gsap from "gsap";
 
 /**
- * Nav link with a "rolling letters" hover: every letter slides up and an identical
- * copy rolls in from below, staggered left→right. Pure CSS transforms (GPU only).
+ * Nav link: a capsule pill slides behind it, and the letters roll up on hover
+ * (each letter slides up while an identical copy rolls in from below).
  */
 const NavItem = ({
   title,
@@ -29,38 +28,39 @@ const NavItem = ({
   onClick: (e: React.MouseEvent, target: string) => void;
   onHover: (index: number) => void;
   itemRef: (el: HTMLAnchorElement | null) => void;
-}) => {
-  const letters = title.split("");
-  return (
-    <a
-      ref={itemRef}
-      href={target}
-      onClick={(e) => onClick(e, target)}
-      onMouseEnter={() => onHover(index)}
-      onFocus={() => onHover(index)}
-      className={`nav-link group/link relative z-10 flex items-center h-9 px-4 rounded-full cursor-pointer transition-colors duration-500 ${active ? "text-white" : "text-[#1C1D20]/75 dark:text-white/70 dark:hover:text-white"}`}
-    >
-      <span className="sr-only">{title}</span>
-      <span aria-hidden className="relative flex overflow-hidden leading-[1.2]">
-        {letters.map((char, i) => (
-          <span
-            key={`${title}-${i}`}
-            className="relative inline-block transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/link:-translate-y-full"
-            style={{ transitionDelay: `${i * 22}ms`, whiteSpace: "pre" }}
-          >
-            {char}
-            <span className="absolute left-0 top-full">{char}</span>
-          </span>
-        ))}
-      </span>
-    </a>
-  );
-};
+}) => (
+  <a
+    ref={itemRef}
+    href={target}
+    onClick={(e) => onClick(e, target)}
+    onMouseEnter={() => onHover(index)}
+    onFocus={() => onHover(index)}
+    className={`nav-link group/link relative z-10 flex items-center h-10 px-[18px] rounded-full cursor-pointer transition-colors duration-500 ${
+      active
+        ? "text-[#1C1D20] dark:text-white"
+        : "text-white/90 hover:text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] dark:text-[#1C1D20]/75 dark:hover:text-[#1C1D20] dark:drop-shadow-none"
+    }`}
+  >
+    <span className="sr-only">{title}</span>
+    <span aria-hidden className="relative flex overflow-hidden leading-[1.25]">
+      {title.split("").map((char, i) => (
+        <span
+          key={`${title}-${i}`}
+          className="relative inline-block transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover/link:-translate-y-full"
+          style={{ transitionDelay: `${i * 22}ms`, whiteSpace: "pre" }}
+        >
+          {char}
+          <span className="absolute left-0 top-full">{char}</span>
+        </span>
+      ))}
+    </span>
+  </a>
+);
 
 export default function Navbar() {
   const [isMenuHidden, setIsMenuHidden] = useState(false);
   const [isLightSection, setIsLightSection] = useState(false);
-  const { language, t } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
 
   useEffect(() => {
     // Intro animation
@@ -73,7 +73,7 @@ export default function Navbar() {
       );
     }
     
-    // Frosted capsules grow in from their centre, then the links drop in one by one
+    // Capsules grow in from their centre, then the links drop in one by one
     if (document.querySelector(".nav-capsule")) {
       tl.fromTo(".nav-capsule",
         { opacity: 0, scaleX: 0.6, y: -12 },
@@ -124,7 +124,7 @@ export default function Navbar() {
   const router = useRouter();
   const [backTarget, setBackTarget] = useState("");
 
-  // ---- Sliding highlight behind the hovered link (rests on "Home" while on the hero) ----
+  // ---- Sliding pill behind the hovered link (rests on "Home" while on the hero) ----
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const highlightRef = useRef<HTMLSpanElement>(null);
   const [hoverIndex, setHoverIndex] = useState(0);
@@ -201,7 +201,7 @@ export default function Navbar() {
         <div className="relative w-full max-w-screen-2xl mx-auto flex justify-between items-start">
         {/* Left Side: Logo OR Back Button */}
         <div 
-          className={`font-semibold text-lg tracking-tight pointer-events-auto group cursor-pointer overflow-hidden flex flex-col relative h-[28px] ${pathname !== "/" ? 'w-[100px]' : 'w-[180px]'} transition-all duration-300 ${pathname === "/" ? (isLightSection ? 'text-ink' : 'text-[#1C1D20] dark:text-white dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)]') : 'text-ink'}`}
+          className={`font-semibold text-lg tracking-tight pointer-events-auto group cursor-pointer overflow-hidden flex flex-col relative h-[28px] ${pathname !== "/" ? 'w-[100px]' : 'w-[180px]'} transition-all duration-300 ${pathname === "/" ? (isLightSection ? 'text-ink' : 'text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] dark:text-[#1C1D20] dark:drop-shadow-none') : 'text-ink'}`}
           style={{ opacity: isMenuHidden && pathname === "/" ? 0 : 1, pointerEvents: isMenuHidden && pathname === "/" ? 'none' : 'auto' }}
         >
           <div className="nav-logo w-full h-full flex flex-col relative">
@@ -229,17 +229,17 @@ export default function Navbar() {
         {/* Inline Links (Visible only at the top of the homepage on desktop) */}
         {pathname === "/" && (
           <>
-          {/* Links capsule — centred on the page */}
+          {/* Links capsule — centred */}
           <div className={`hidden lg:flex absolute top-0 left-1/2 -translate-x-1/2 pointer-events-auto items-center font-inter transition-all duration-500 ${isMenuHidden ? 'opacity-0 -translate-y-3 pointer-events-none' : 'opacity-100 translate-y-0'}`}>
             <div
               onMouseLeave={() => setHoverIndex(0)}
-              className="nav-capsule relative flex items-center p-1 rounded-full bg-white/55 backdrop-blur-md border border-white/70 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:bg-[#111214]/70 dark:border-white/10 dark:shadow-[0_10px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] text-[11px] xl:text-xs font-semibold uppercase tracking-[0.16em]"
+              className="relative flex items-center p-1 text-[14px] xl:text-[15px] font-medium tracking-[-0.01em]"
             >
-              {/* Sliding dark highlight */}
+              {/* Sliding pill: black in light mode, white in dark mode */}
               <span
                 ref={highlightRef}
                 aria-hidden
-                className="absolute left-0 top-1 bottom-1 w-0 rounded-full bg-[#1C1D20] shadow-[0_6px_18px_rgba(28,29,32,0.35)] dark:bg-[#455CE9] dark:shadow-[0_0_22px_rgba(69,92,233,0.65)] will-change-transform"
+                className="absolute left-0 top-1 bottom-1 w-0 rounded-full bg-white shadow-[0_6px_18px_rgba(0,0,0,0.25)] dark:bg-[#1C1D20] dark:shadow-[0_6px_18px_rgba(28,29,32,0.3)] will-change-transform"
               />
               {[
                 { title: t('nav.home'), target: "#hero" },
@@ -262,12 +262,31 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Settings capsule: language + theme (right side) */}
-          <div className={`hidden lg:flex pointer-events-auto items-center transition-all duration-500 ${isMenuHidden ? 'opacity-0 -translate-y-3 pointer-events-none' : 'opacity-100 translate-y-0'}`}>
-            <div className="nav-capsule flex items-center gap-1 p-1 rounded-full bg-white/55 backdrop-blur-md border border-white/70 shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:bg-[#111214]/70 dark:border-white/10 dark:shadow-[0_10px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <LanguageToggle variant="light" className="!bg-transparent" />
-              <span className="w-px h-5 bg-[#1C1D20]/15 dark:bg-white/15" aria-hidden />
-              <ThemeToggle variant="capsule" />
+          {/* Right — language as text, theme as a bare icon (minimal) */}
+          <div className={`hidden lg:flex pointer-events-auto items-center gap-5 h-12 font-inter text-[14px] font-medium transition-all duration-500 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] dark:drop-shadow-none ${isMenuHidden ? 'opacity-0 -translate-y-3 pointer-events-none' : 'opacity-100 translate-y-0'}`}>
+            <div className="nav-link flex items-center gap-1.5" role="radiogroup" aria-label="Language">
+              {(['en', 'id'] as const).map((lang, i) => (
+                <React.Fragment key={lang}>
+                  {i > 0 && <span className="text-white/45 dark:text-[#1C1D20]/25" aria-hidden>/</span>}
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={language === lang}
+                    onClick={() => setLanguage(lang)}
+                    className={`relative py-1 uppercase tracking-[0.08em] transition-colors duration-300 ${language === lang ? 'text-white dark:text-[#1C1D20]' : 'text-white/55 hover:text-white dark:text-[#1C1D20]/40 dark:hover:text-[#1C1D20]/80'}`}
+                  >
+                    {lang}
+                    <span
+                      aria-hidden
+                      className={`absolute left-0 -bottom-0.5 h-px w-full bg-current transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${language === lang ? 'scale-x-100' : 'scale-x-0'}`}
+                    />
+                  </button>
+                </React.Fragment>
+              ))}
+            </div>
+            <span className="nav-link w-px h-3.5 bg-white/30 dark:bg-[#1C1D20]/20" aria-hidden />
+            <div className="nav-link">
+              <ThemeToggle variant="plain" />
             </div>
           </div>
           </>
